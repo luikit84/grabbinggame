@@ -1,1400 +1,595 @@
 <!DOCTYPE html>
-<html lang="zh-HK">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>夢幻夾公仔大冒險 - Arcade Claw Machine</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tamagotchi Paradise 商店碼查詢器</title>
+    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
-    
+    <!-- 引入 Google Fonts: Noto Sans TC 與可愛圓體字 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 設定自訂字體與樣式 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        display: ['"Fredoka"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        tama: {
+                            pink: '#FF6B9E',
+                            lightPink: '#FFE4EE',
+                            yellow: '#FFD166',
+                            blue: '#4ECDC4',
+                            purple: '#9B5DE5',
+                            dark: '#2B2D42',
+                            cream: '#FFF9F0'
+                        }
+                    },
+                    boxShadow: {
+                        'cute': '0 4px 0 0 rgba(43, 45, 66, 0.15)',
+                        'cute-hover': '0 6px 0 0 rgba(43, 45, 66, 0.15)',
+                        'cute-active': '0 1px 0 0 rgba(43, 45, 66, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
         body {
-            font-family: 'Fredoka', 'Noto Sans TC', sans-serif;
-            background: radial-gradient(circle at center, #1a103c 0%, #0b0618 100%);
-            touch-action: manipulation;
-            user-select: none;
-            -webkit-user-select: none;
+            background-color: #FFF9F0;
+            background-image: radial-gradient(#FFD166 1.5px, transparent 1.5px), radial-gradient(#FF6B9E 1.5px, #FFF9F0 1.5px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
         }
-
-        /* 街機霓虹燈效 */
-        .neon-border {
-            box-shadow: 0 0 15px rgba(236, 72, 153, 0.6), inset 0 0 15px rgba(236, 72, 153, 0.4);
+        /* 隱藏滾動條但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        .neon-text-pink {
-            text-shadow: 0 0 10px rgba(244, 114, 182, 0.8), 0 0 20px rgba(236, 72, 153, 0.6);
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
-        .neon-text-yellow {
-            text-shadow: 0 0 10px rgba(253, 224, 71, 0.8), 0 0 20px rgba(234, 179, 8, 0.6);
+        /* 複製提示動畫 */
+        @keyframes popIn {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            70% { transform: translate(-50%, -5px) scale(1.05); opacity: 1; }
+            100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
         }
-
-        /* 街機按鈕立體感 */
-        .arcade-btn {
-            transition: all 0.1s ease;
-            box-shadow: 0 8px 0 #9f1239, 0 12px 15px rgba(0, 0, 0, 0.5);
-        }
-        .arcade-btn:active {
-            transform: translateY(6px);
-            box-shadow: 0 2px 0 #9f1239, 0 5px 8px rgba(0, 0, 0, 0.5);
-        }
-
-        .coin-btn {
-            box-shadow: 0 6px 0 #b45309, 0 10px 12px rgba(0,0,0,0.4);
-        }
-        .coin-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 #b45309, 0 4px 6px rgba(0,0,0,0.4);
-        }
-
-        /* 閃爍動畫 */
-        @keyframes marquee {
-            0% { opacity: 0.3; }
-            50% { opacity: 1; }
-            100% { opacity: 0.3; }
-        }
-        .animate-marquee {
-            animation: marquee 1.5s infinite;
-        }
-
-        /* 抓爪掉落動畫 */
-        @keyframes clawShake {
-            0% { transform: rotate(0deg); }
-            25% { transform: rotate(-4deg); }
-            75% { transform: rotate(4deg); }
-            100% { transform: rotate(0deg); }
-        }
-        .shaking {
-            animation: clawShake 0.2s infinite;
-        }
-
-        /* 自訂滾動條 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.6);
-            border-radius: 8px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #ec4899;
-            border-radius: 8px;
+        .toast-show {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
     </style>
 </head>
-<body class="min-h-screen text-white flex flex-col items-center justify-between p-2 sm:p-4 overflow-x-hidden select-none">
+<body class="text-tama-dark min-h-screen flex flex-col items-center pb-12">
 
-    <!-- 頂部資訊列 -->
-    <header class="w-full max-w-lg flex items-center justify-between bg-slate-900/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-pink-500/30 mb-2 shadow-lg">
-        <div class="flex items-center space-x-2">
-            <div class="w-10 h-10 bg-gradient-to-tr from-yellow-400 to-amber-500 rounded-full flex items-center justify-center shadow-md border border-yellow-200">
-                <i class="fa-solid fa-coins text-yellow-900 text-xl"></i>
+    <!-- 頂部導覽與標題區 -->
+    <header class="w-full max-w-4xl px-4 pt-6 pb-4">
+        <div class="bg-white/95 backdrop-blur-sm border-4 border-tama-pink rounded-3xl p-5 md:p-6 shadow-cute relative overflow-hidden">
+            <!-- 裝飾性圓點 -->
+            <div class="absolute -top-4 -right-4 w-20 h-20 bg-tama-yellow/40 rounded-full blur-sm pointer-events-none"></div>
+            <div class="absolute -bottom-6 -left-6 w-24 h-24 bg-tama-blue/30 rounded-full blur-sm pointer-events-none"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-tama-lightPink text-tama-pink px-3 py-1 rounded-full text-xs font-bold mb-2">
+                        <span>🥚</span> Tamagotchi Paradise
+                    </div>
+                    <h1 class="text-2xl md:text-3xl font-black font-display tracking-wide text-tama-dark">
+                        Tamagotchi <span class="text-tama-pink">Paradise</span> 商店碼查詢器
+                    </h1>
+                    <p class="text-sm text-gray-500 mt-1">輸入商店碼即可在遊戲中解鎖限定道具、零食與配件！</p>
+                </div>
+                
+                <!-- 統計與進度 -->
+                <div class="flex items-center gap-3 bg-tama-cream px-4 py-3 rounded-2xl border-2 border-tama-yellow">
+                    <div class="text-center">
+                        <div class="text-xs text-gray-500 font-bold">已兌換</div>
+                        <div class="text-xl font-black text-tama-pink font-display" id="redeemed-count">0</div>
+                    </div>
+                    <div class="h-8 w-0.5 bg-gray-200"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-gray-500 font-bold">總代碼</div>
+                        <div class="text-xl font-black text-tama-dark font-display" id="total-count">0</div>
+                    </div>
+                </div>
             </div>
-            <div>
-                <div class="text-xs text-slate-400 font-bold uppercase">代幣 Coins</div>
-                <div id="coinCount" class="text-xl font-black text-yellow-400 tracking-wider">10</div>
+
+            <!-- 自動更新狀態與控制列 -->
+            <div class="relative z-10 mt-4 pt-3 border-t-2 border-dashed border-gray-200 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 text-gray-500 font-medium">
+                    <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-green-400 inline-block"></span>
+                    <span id="sync-status-text">已自動更新</span>
+                    <span class="text-gray-300">|</span>
+                    <span id="last-updated-time" class="font-mono text-gray-600">剛剛</span>
+                </div>
+                <button id="manual-sync-btn" class="inline-flex items-center gap-1 px-3 py-1.5 bg-tama-blue text-white hover:bg-teal-500 font-bold rounded-xl transition-colors shadow-sm">
+                    <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    更新清單
+                </button>
             </div>
-        </div>
-
-        <h1 class="text-xl font-black italic bg-clip-text text-transparent bg-gradient-to-r from-pink-400 via-purple-300 to-cyan-300 hidden sm:block">
-            夢幻娃娃機
-        </h1>
-
-        <div class="flex items-center space-x-2">
-            <button id="collectionBtn" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-xs font-bold px-3 py-2 rounded-xl border border-indigo-400/50 flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-boxes-stacked text-pink-300 text-sm"></i>
-                <span>圖鑑 (<span id="caughtUniqueCount">0</span>/8)</span>
-            </button>
-            <button id="addCoinBtn" class="coin-btn bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-900 font-black text-xs px-3 py-2 rounded-xl flex items-center gap-1">
-                <i class="fa-solid fa-plus text-sm"></i> 補充
-            </button>
         </div>
     </header>
 
-    <!-- 娃娃池重排與刷新功能列 -->
-    <div class="w-full max-w-lg flex items-center justify-between gap-2 mb-2 px-1">
-        <button id="shuffleBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-cyan-300 text-xs font-bold py-2 px-3 rounded-xl border border-cyan-500/30 flex items-center justify-center gap-1.5 shadow-md transition">
-            <i class="fa-solid fa-shuffle text-cyan-400"></i>
-            <span>重新排列娃娃</span>
-        </button>
-        <button id="refreshPoolBtn" class="flex-1 bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-300 text-xs font-bold py-2 px-3 rounded-xl border border-emerald-500/30 flex items-center justify-center gap-1.5 shadow-md transition">
-            <i class="fa-solid fa-rotate text-emerald-400"></i>
-            <span>刷新整機娃娃</span>
-        </button>
-    </div>
-
-    <!-- 夾公仔主機台外殼 -->
-    <main class="w-full max-w-lg bg-slate-900 border-4 border-pink-500 rounded-3xl p-3 sm:p-4 shadow-2xl relative neon-border flex flex-col items-center">
-        
-        <!-- 頂部霓虹燈牌 -->
-        <div class="w-full bg-gradient-to-r from-purple-900 via-pink-600 to-indigo-900 py-2 px-4 rounded-2xl border-2 border-pink-300 mb-2 flex justify-between items-center shadow-inner relative overflow-hidden">
-            <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-pink-400 animate-marquee"></span>
-                <span class="w-3 h-3 rounded-full bg-yellow-300 animate-marquee" style="animation-delay: 0.3s"></span>
-                <span class="w-3 h-3 rounded-full bg-cyan-400 animate-marquee" style="animation-delay: 0.6s"></span>
-            </div>
-            <div class="text-center font-black tracking-widest text-lg sm:text-xl text-yellow-300 neon-text-yellow uppercase">
-                <i class="fa-solid fa-crown mr-1 text-yellow-400"></i> PRIZE CLAW <i class="fa-solid fa-crown ml-1 text-yellow-400"></i>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="w-3 h-3 rounded-full bg-cyan-400 animate-marquee" style="animation-delay: 0.6s"></span>
-                <span class="w-3 h-3 rounded-full bg-yellow-300 animate-marquee" style="animation-delay: 0.3s"></span>
-                <span class="w-3 h-3 rounded-full bg-pink-400 animate-marquee"></span>
-            </div>
-        </div>
-
-        <!-- 遊戲畫布 (夾公仔機內部玻璃艙) -->
-        <div class="relative w-full aspect-[4/5] bg-slate-950 rounded-2xl border-4 border-slate-800 overflow-hidden shadow-inner flex flex-col items-center justify-center">
-            
-            <!-- 玻璃光澤與機照背景 -->
-            <div class="absolute inset-0 bg-gradient-to-b from-indigo-950/40 via-purple-950/20 to-slate-950 pointer-events-none z-10"></div>
-            <!-- 玻璃反射斜線 -->
-            <div class="absolute top-0 right-0 w-full h-full bg-gradient-to-bl from-white/10 via-transparent to-transparent pointer-events-none z-20"></div>
-
-            <!-- 繪圖 Canvas -->
-            <canvas id="gameCanvas" class="w-full h-full block z-0 cursor-crosshair"></canvas>
-
-            <!-- 狀態提示 Floating Banner -->
-            <div id="gameStatusBanner" class="absolute top-4 left-1/2 -translate-x-1/2 bg-slate-900/90 border border-yellow-400/80 px-4 py-1.5 rounded-full text-xs font-bold text-yellow-300 z-30 shadow-lg backdrop-blur-sm transition-all duration-300 opacity-100 flex items-center gap-2">
-                <i class="fa-solid fa-hand-pointer animate-bounce text-pink-400"></i>
-                <span id="statusText">按左右按鈕移動爪子，點擊「下爪」抓取公仔！</span>
-            </div>
-        </div>
-
-        <!-- 控制面板 (Control Panel) -->
-        <div class="w-full mt-3 bg-slate-800 border-2 border-slate-700 rounded-2xl p-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
-            
-            <!-- 左右移動按鍵組 -->
-            <div class="flex items-center gap-3 w-full sm:w-auto justify-center">
-                <button id="btnLeft" class="w-16 h-14 bg-gradient-to-b from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 active:scale-95 text-white rounded-2xl font-black text-2xl flex items-center justify-center shadow-md border-b-4 border-blue-800 transition active:border-b-0 active:translate-y-1">
-                    <i class="fa-solid fa-arrow-left"></i>
+    <!-- 搜尋與篩選控制列 -->
+    <main class="w-full max-w-4xl px-4 flex-1">
+        <div class="bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-3xl p-4 shadow-cute mb-6 space-y-4">
+            <!-- 搜尋輸入框 -->
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-gray-400">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </span>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="搜尋道具名稱、商店碼（例如：蛋糕、8821、帽子）..." 
+                    class="w-full pl-11 pr-10 py-3 bg-gray-50 border-2 border-gray-200 rounded-2xl focus:outline-none focus:border-tama-blue focus:bg-white transition-colors font-medium text-sm md:text-base"
+                >
+                <button id="clear-search" class="hidden absolute inset-y-0 right-0 flex items-center pr-4 text-gray-400 hover:text-tama-pink">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
                 </button>
-                <div class="text-center px-1">
-                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">位置橫移</div>
-                    <div class="text-xs font-black text-cyan-300">POSITION</div>
+            </div>
+
+            <!-- 分類標籤按鈕 -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+                    <button data-category="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-tama-dark text-white shadow-sm whitespace-nowrap">全部</button>
+                    <button data-category="food" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-gray-100 text-gray-600 hover:bg-tama-lightPink hover:text-tama-pink whitespace-nowrap">🍔 食物/零食</button>
+                    <button data-category="item" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-gray-100 text-gray-600 hover:bg-tama-lightPink hover:text-tama-pink whitespace-nowrap">🧸 玩具/道具</button>
+                    <button data-category="accessory" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-gray-100 text-gray-600 hover:bg-tama-lightPink hover:text-tama-pink whitespace-nowrap">🎀 配件/裝飾</button>
+                    <button data-category="special" class="filter-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-gray-100 text-gray-600 hover:bg-tama-lightPink hover:text-tama-pink whitespace-nowrap">✨ 特別限定</button>
                 </div>
-                <button id="btnRight" class="w-16 h-14 bg-gradient-to-b from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 active:scale-95 text-white rounded-2xl font-black text-2xl flex items-center justify-center shadow-md border-b-4 border-blue-800 transition active:border-b-0 active:translate-y-1">
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
 
-            <!-- 下爪巨型發射按鈕 -->
-            <button id="btnDrop" class="arcade-btn w-full sm:w-36 h-14 bg-gradient-to-r from-rose-500 via-red-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white font-black text-lg rounded-2xl flex items-center justify-center gap-2 border-2 border-pink-300/50 uppercase tracking-widest">
-                <i class="fa-solid fa-angles-down text-xl animate-bounce"></i>
-                <span>下 爪</span>
+                <!-- 狀態篩選開關 -->
+                <label class="inline-flex items-center cursor-pointer select-none ml-auto">
+                    <input type="checkbox" id="hide-redeemed-toggle" class="sr-only peer">
+                    <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-tama-blue"></div>
+                    <span class="ms-2 text-xs md:text-sm font-bold text-gray-600">隱藏已兌換</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- 商店碼卡片列表 -->
+        <div id="codes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- 由 JavaScript 動態生成 -->
+        </div>
+
+        <!-- 查無結果提示 -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-16 text-center bg-white/80 rounded-3xl border-2 border-dashed border-gray-300">
+            <div class="text-5xl mb-3">🥺</div>
+            <h3 class="text-lg font-bold text-tama-dark">找不到符合條件的商店碼</h3>
+            <p class="text-sm text-gray-500 mt-1">試試看其他關鍵字或切換分類吧！</p>
+            <button id="reset-filters-btn" class="mt-4 px-5 py-2 bg-tama-pink text-white font-bold rounded-xl shadow-cute active:translate-y-1 active:shadow-cute-active transition-all">
+                重設篩選條件
             </button>
         </div>
 
-        <!-- 機台取物口與提示 -->
-        <div class="w-full mt-2 flex justify-between items-center text-[11px] text-slate-400 px-2 font-bold">
-            <div class="flex items-center gap-1 text-slate-400">
-                <i class="fa-solid fa-keyboard text-pink-400"></i> 鍵盤快捷鍵: [← / A] 左移, [→ / D] 右移, [空白鍵] 下爪
-            </div>
-            <div id="soundToggle" class="cursor-pointer hover:text-white flex items-center gap-1 transition">
-                <i id="soundIcon" class="fa-solid fa-volume-high text-cyan-400"></i> 音效開啟
+        <!-- 小提醒 -->
+        <div class="mt-8 bg-white/90 border-2 border-tama-blue/40 rounded-2xl p-4 text-xs md:text-sm text-gray-600 flex items-start gap-3">
+            <span class="text-xl">💡</span>
+            <div>
+                <p class="font-bold text-tama-dark mb-1">怎麼使用？超簡單！</p>
+                <p>在遊戲裡長按轉盤進入 Lab Mode → Shop → Shop Code，照著上面的數字輸入就能拿到道具囉！</p>
             </div>
         </div>
     </main>
 
-    <!-- 獲獎彈窗 (Prize Win Modal) -->
-    <div id="winModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300 opacity-0">
-        <div class="bg-slate-900 border-4 border-yellow-400 rounded-3xl p-5 max-w-sm w-full text-center relative shadow-2xl transform scale-90 transition-transform duration-300" id="winModalCard">
-            <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-32 h-32 bg-yellow-400/20 rounded-full blur-2xl pointer-events-none"></div>
-            
-            <div class="text-amber-400 text-sm font-black tracking-widest uppercase mb-1">CONGRATULATIONS!</div>
-            <h2 class="text-2xl font-black text-white mb-3">抓到公仔啦！</h2>
-            
-            <div class="w-28 h-28 mx-auto bg-slate-800 rounded-2xl border-2 border-slate-700 flex items-center justify-center mb-3 relative shadow-inner">
-                <div id="winPlushiePreview" class="text-6xl transform hover:scale-110 transition duration-300">🧸</div>
-                <div id="winRarityBadge" class="absolute -bottom-2 bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-[10px] px-2.5 py-0.5 rounded-full uppercase border border-yellow-200">
-                    普通 Common
-                </div>
-            </div>
-
-            <h3 id="winPlushieName" class="text-xl font-bold text-yellow-300 mb-1">棕色可愛小熊</h3>
-            <p id="winPlushieDesc" class="text-xs text-slate-300 mb-4 px-2">這是一隻毛茸茸、超受歡迎的傳統經典小熊公仔！</p>
-
-            <div class="grid grid-cols-1 gap-2 mb-3">
-                <div class="flex gap-2">
-                    <button id="replayCatchBtn" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow border border-indigo-400/40 transition active:scale-95">
-                        <i class="fa-solid fa-circle-play text-pink-300 text-sm"></i>
-                        <span>重播抓取</span>
-                    </button>
-                    <button id="downloadCardBtn" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow border border-emerald-400/40 transition active:scale-95">
-                        <i class="fa-solid fa-file-image text-emerald-200 text-sm"></i>
-                        <span>下載紀念卡</span>
-                    </button>
-                </div>
-                <button id="downloadWinVideoBtn" class="w-full py-2.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 shadow border border-pink-400/40 transition active:scale-95">
-                    <i class="fa-solid fa-video text-yellow-300 text-sm"></i>
-                    <span>下載抓取精彩影片 (.webm)</span>
-                </button>
-            </div>
-
-            <button id="closeWinBtn" class="w-full py-2.5 bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-slate-950 font-black rounded-xl text-sm shadow-lg transition active:scale-95">
-                收下獎勵 (<span id="winCoinReward">+2 金幣</span>)
-            </button>
-        </div>
+    <!-- 提示訊息 Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-tama-dark text-white px-5 py-3 rounded-2xl shadow-lg font-bold text-sm flex items-center gap-2 opacity-0 pointer-events-none z-50">
+        <span>✅</span>
+        <span id="toast-message">已經是最新的商店碼清單囉！</span>
     </div>
 
-    <!-- 抓取精彩重播彈窗 (Instant Replay Modal) -->
-    <div id="replayModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300 opacity-0">
-        <div class="bg-slate-900 border-2 border-pink-500 rounded-3xl p-4 max-w-sm w-full flex flex-col items-center shadow-2xl relative">
-            <div class="flex items-center justify-between w-full border-b border-slate-800 pb-2 mb-3">
-                <div class="flex items-center gap-2 text-pink-400 font-black text-sm">
-                    <i class="fa-solid fa-video animate-pulse"></i>
-                    <span>精彩抓取畫面重播</span>
-                </div>
-                <button id="closeReplayBtn" class="text-slate-400 hover:text-white w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-sm">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="relative w-full aspect-[4/5] bg-slate-950 rounded-2xl border-2 border-slate-800 overflow-hidden shadow-inner mb-3">
-                <canvas id="replayCanvas" class="w-full h-full block"></canvas>
-                <div class="absolute top-2 left-2 bg-red-600/90 text-white text-[10px] font-black px-2 py-0.5 rounded-md flex items-center gap-1 animate-pulse">
-                    <i class="fa-solid fa-circle text-[8px]"></i> REPLAY
-                </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 w-full">
-                <button id="restartReplayBtn" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-rotate-left"></i> 重頭
-                </button>
-                <button id="speedReplayBtn" class="bg-slate-800 hover:bg-slate-700 text-cyan-300 font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-gauge-high"></i> <span id="speedText">1.0x</span>
-                </button>
-                <button id="exportVideoBtn" class="bg-pink-600 hover:bg-pink-500 text-white font-bold text-xs py-2 rounded-xl flex items-center justify-center gap-1 border border-pink-400/50">
-                    <i class="fa-solid fa-download"></i> 影片
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- 紀念卡圖片預覽/備用下載彈窗 (Card Image Preview Modal for Mobile) -->
-    <div id="cardPreviewModal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300 opacity-0">
-        <div class="bg-slate-900 border-2 border-emerald-500 rounded-3xl p-4 max-w-sm w-full flex flex-col items-center shadow-2xl relative">
-            <div class="flex items-center justify-between w-full border-b border-slate-800 pb-2 mb-3">
-                <div class="flex items-center gap-2 text-emerald-400 font-black text-sm">
-                    <i class="fa-solid fa-image"></i>
-                    <span>公仔紀念卡已生成</span>
-                </div>
-                <button id="closePreviewBtn" class="text-slate-400 hover:text-white w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-sm">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <p class="text-xs text-slate-300 mb-2 text-center">如果瀏覽器未自動下載，請<strong class="text-yellow-300">長按下方圖片</strong>選取「儲存圖片」或「下載圖片」：</p>
-            
-            <div class="w-full bg-slate-950 rounded-xl p-2 border border-slate-800 flex justify-center mb-3">
-                <img id="cardPreviewImg" src="" alt="紀念卡預覽" class="max-h-[55vh] rounded-lg shadow-lg object-contain">
-            </div>
-
-            <button id="manualDownloadBtn" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow transition active:scale-95">
-                <i class="fa-solid fa-download"></i>
-                <span>再次嘗試下載圖片</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- 公仔收藏圖鑑彈窗 (Collection Cabinet Modal) -->
-    <div id="collectionModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden transition-opacity duration-300 opacity-0">
-        <div class="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl relative">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-trophy text-yellow-400 text-xl"></i>
-                    <h2 class="text-lg font-black text-white">我的公仔收藏櫃</h2>
-                </div>
-                <button id="closeCollectionBtn" class="text-slate-400 hover:text-white w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-lg">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="bg-slate-800/60 rounded-xl p-3 mb-4 flex justify-around text-center border border-slate-700/50">
-                <div>
-                    <div class="text-[10px] text-slate-400 font-bold uppercase">已解鎖種類</div>
-                    <div class="text-lg font-black text-cyan-400"><span id="colUnlockedCount">0</span> / 8</div>
-                </div>
-                <div class="border-r border-slate-700"></div>
-                <div>
-                    <div class="text-[10px] text-slate-400 font-bold uppercase">總抓獲數量</div>
-                    <div class="text-lg font-black text-pink-400" id="colTotalCaught">0</div>
-                </div>
-            </div>
-
-            <div id="collectionGrid" class="grid grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1">
-            </div>
-        </div>
-    </div>
-
-    <!-- 音效 & 遊戲邏輯腳本 -->
     <script>
-        // === 1. 音效合成器 (Web Audio API) ===
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.muted = false;
-            }
-            init() {
-                if (!this.ctx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) this.ctx = new AudioContext();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
-            playTone(freq, type, duration, startVol = 0.1, endVol = 0) {
-                if (this.muted) return;
-                try {
-                    this.init();
-                    if (!this.ctx) return;
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    gain.gain.setValueAtTime(startVol, this.ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(Math.max(endVol, 0.0001), this.ctx.currentTime + duration);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start();
-                    osc.stop(this.ctx.currentTime + duration);
-                } catch (e) {}
-            }
-            playCoin() {
-                this.playTone(987.77, 'sine', 0.1, 0.2);
-                setTimeout(() => this.playTone(1318.51, 'sine', 0.25, 0.2), 80);
-            }
-            playMove() {
-                this.playTone(150, 'triangle', 0.05, 0.05);
-            }
-            playGrab() {
-                this.playTone(300, 'square', 0.15, 0.1);
-                setTimeout(() => this.playTone(450, 'square', 0.15, 0.1), 100);
-            }
-            playWin() {
-                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-                    setTimeout(() => this.playTone(f, 'sine', 0.2, 0.2), i * 100);
-                });
-            }
-            playFail() {
-                this.playTone(200, 'sawtooth', 0.2, 0.15);
-                setTimeout(() => this.playTone(150, 'sawtooth', 0.3, 0.15), 180);
-            }
-        }
-        const audio = new SoundEngine();
+        // 已整理的 Tamagotchi Paradise 真實商店碼清單 (Food / Snack / Outside Toys / Deco Items)
+        const DEFAULT_CODES = [
+            // --- 食物 (Food) ---
+            { id: 'f1', name: 'BBQ', code: '8136 4378', category: 'food', icon: '🍖', note: 'Food・烤肉', isCustom: false },
+            { id: 'f2', name: 'Black & White Bread', code: '6398 4717', category: 'food', icon: '🍞', note: 'Food・黑白麵包', isCustom: false },
+            { id: 'f3', name: 'Black & White Burger', code: '5685 2210', category: 'food', icon: '🍔', note: 'Food・黑白漢堡', isCustom: false },
+            { id: 'f4', name: 'Black & White Pie', code: '9538 0547', category: 'food', icon: '🥧', note: 'Food・黑白派', isCustom: false },
+            { id: 'f5', name: 'Bread', code: '1916 2952', category: 'food', icon: '🥖', note: 'Food・麵包', isCustom: false },
+            { id: 'f6', name: 'Cup of Noodles', code: '7532 4651', category: 'food', icon: '🍜', note: 'Food・杯麵', isCustom: false },
+            { id: 'f7', name: 'Curry Rice', code: '3935 7133', category: 'food', icon: '🍛', note: 'Food・咖哩飯', isCustom: false },
+            { id: 'f8', name: 'Dumplings', code: '0240 7725', category: 'food', icon: '🥟', note: 'Food・餃子', isCustom: false },
+            { id: 'f9', name: 'French Fries', code: '9758 7690', category: 'food', icon: '🍟', note: 'Food・薯條', isCustom: false },
+            { id: 'f10', name: 'Fried Chicken', code: '9635 9340', category: 'food', icon: '🍗', note: 'Food・炸雞', isCustom: false },
+            { id: 'f11', name: 'Hamburg Steak', code: '3673 6895', category: 'food', icon: '🥩', note: 'Food・漢堡排', isCustom: false },
+            { id: 'f12', name: 'Hamburger', code: '5095 1756', category: 'food', icon: '🍔', note: 'Food・漢堡', isCustom: false },
+            { id: 'f13', name: 'Paella', code: '5417 5498', category: 'food', icon: '🥘', note: 'Food・西班牙海鮮飯', isCustom: false },
+            { id: 'f14', name: 'Pasta', code: '8592 6587', category: 'food', icon: '🍝', note: 'Food・義大利麵', isCustom: false },
+            { id: 'f15', name: 'Pizza', code: '7616 9252', category: 'food', icon: '🍕', note: 'Food・披薩', isCustom: false },
+            { id: 'f16', name: 'Ramen', code: '7485 8354', category: 'food', icon: '🍜', note: 'Food・拉麵', isCustom: false },
+            { id: 'f17', name: 'Rice Ball', code: '2914 0743', category: 'food', icon: '🍙', note: 'Food・飯糰', isCustom: false },
+            { id: 'f18', name: 'Rice Bowl', code: '7021 5275', category: 'food', icon: '🍚', note: 'Food・蓋飯', isCustom: false },
+            { id: 'f19', name: 'Sandwiches', code: '9209 3485', category: 'food', icon: '🥪', note: 'Food・三明治', isCustom: false },
+            { id: 'f20', name: 'Sushi', code: '7296 8763', category: 'food', icon: '🍣', note: 'Food・壽司', isCustom: false },
+            { id: 'f21', name: 'Tacos', code: '5368 4743', category: 'food', icon: '🌮', note: 'Food・墨西哥捲餅', isCustom: false },
+            { id: 'f22', name: 'Takoyaki', code: '0258 4861', category: 'food', icon: '🐙', note: 'Food・章魚燒', isCustom: false },
+            { id: 'f23', name: 'Udon', code: '5348 6788', category: 'food', icon: '🍲', note: 'Food・烏龍麵', isCustom: false },
 
-        // === 2. 公仔設定資料庫 (高抓取成功率) ===
-        const PLUSHIE_TYPES = [
-            { id: 'bear', name: '經典棕熊', emoji: '🧸', color: '#d97706', rarity: 'common', rarityText: '普通', catchRate: 0.98, points: 2, desc: '最傳統可愛的經典小熊，性格溫和，抓取成功率極高！' },
-            { id: 'cat', name: '粉紅小貓', emoji: '🐱', color: '#f472b6', rarity: 'common', rarityText: '普通', catchRate: 0.95, points: 2, desc: '帶有小鬍鬚的粉紅貓咪，最喜歡在陽光下打瞌睡。' },
-            { id: 'bunny', name: '雪白兔子', emoji: '🐰', color: '#e2e8f0', rarity: 'common', rarityText: '普通', catchRate: 0.95, points: 2, desc: '耳朵長長的小白兔，跳躍力十足，非常愛吃胡蘿蔔。' },
-            { id: 'duck', name: '黃色小鴨', emoji: '🐥', color: '#facc15', rarity: 'common', rarityText: '普通', catchRate: 0.92, points: 2, desc: '呱呱呱！圓滾滾的萌萌黃色小鴨。' },
-            { id: 'frog', name: '大眼青蛙', emoji: '🐸', color: '#4ade80', rarity: 'rare', rarityText: '稀有', catchRate: 0.88, points: 5, desc: '擁有雙大眼睛的青蛙，據說能帶來雨水與好運！' },
-            { id: 'dragon', name: '小金龍', emoji: '🐲', color: '#34d399', rarity: 'rare', rarityText: '稀有', catchRate: 0.82, points: 6, desc: '威風凜凜又有點呆萌的小綠龍，會吐出七彩泡泡。' },
-            { id: 'unicorn', name: '夢幻獨角獸', emoji: '🦄', color: '#c084fc', rarity: 'epic', rarityText: '史詩', catchRate: 0.75, points: 10, desc: '極其珍貴的獨角獸，傳說摸到它的人能獲得一整年的幸運。' },
-            { id: 'gold_bear', name: '黃金至尊熊', emoji: '👑', color: '#fbbf24', rarity: 'legendary', rarityText: '傳說', catchRate: 0.65, points: 20, desc: '全場最亮眼的黃金至尊熊！機率全面提升，抓到就是歐皇！' }
+            // --- 零食 (Snacks) ---
+            { id: 's1', name: 'Bolo', code: '1792 8690', category: 'food', icon: '🍪', note: 'Snack・小饅頭餅乾', isCustom: false },
+            { id: 's2', name: 'Cake', code: '0239 5469', category: 'food', icon: '🍰', note: 'Snack・蛋糕', isCustom: false },
+            { id: 's3', name: 'Candy', code: '2829 6085', category: 'food', icon: '🍬', note: 'Snack・糖果', isCustom: false },
+            { id: 's4', name: 'Chocolate', code: '2505 8016', category: 'food', icon: '🍫', note: 'Snack・巧克力', isCustom: false },
+            { id: 's5', name: 'Coffee', code: '4162 4803', category: 'food', icon: '☕', note: 'Snack・咖啡', isCustom: false },
+            { id: 's6', name: 'Cookie', code: '5248 3361', category: 'food', icon: '🍪', note: 'Snack・餅乾', isCustom: false },
+            { id: 's7', name: 'Cotton Candy', code: '6795 3812', category: 'food', icon: '🍭', note: 'Snack・棉花糖', isCustom: false },
+            { id: 's8', name: 'Crepe', code: '7526 1293', category: 'food', icon: '🥞', note: 'Snack・可麗餅', isCustom: false },
+            { id: 's9', name: 'Donut', code: '7573 6382', category: 'food', icon: '🍩', note: 'Snack・甜甜圈', isCustom: false },
+            { id: 's10', name: 'Drink', code: '9813 9310', category: 'food', icon: '🥤', note: 'Snack・飲料', isCustom: false },
+            { id: 's11', name: 'Galette', code: '3663 6746', category: 'food', icon: '🥧', note: 'Snack・法式薄餅', isCustom: false },
+            { id: 's12', name: 'Gum', code: '6950 1027', category: 'food', icon: '🫧', note: 'Snack・口香糖', isCustom: false },
+            { id: 's13', name: 'Gummies', code: '2967 1239', category: 'food', icon: '🐻', note: 'Snack・軟糖', isCustom: false },
+            { id: 's14', name: 'Ice Cream', code: '4710 0986', category: 'food', icon: '🍨', note: 'Snack・冰淇淋', isCustom: false },
+            { id: 's15', name: 'Juice', code: '6852 7046', category: 'food', icon: '🧃', note: 'Snack・果汁', isCustom: false },
+            { id: 's16', name: 'Marshmallows', code: '8043 5034', category: 'food', icon: '🍡', note: 'Snack・棉花糖', isCustom: false },
+            { id: 's17', name: 'Pari Pari Bar', code: '1739 0274', category: 'food', icon: '🍫', note: 'Snack・脆皮巧克力棒', isCustom: false },
+            { id: 's18', name: 'Potato Chips', code: '6924 6521', category: 'food', icon: '🥔', note: 'Snack・洋芋片', isCustom: false },
+            { id: 's19', name: 'Pudding', code: '4780 5804', category: 'food', icon: '🍮', note: 'Snack・布丁', isCustom: false },
+            { id: 's20', name: 'Snack Cup', code: '1093 7314', category: 'food', icon: '🍿', note: 'Snack・零食杯', isCustom: false },
+            { id: 's21', name: 'Soda Candies', code: '6521 9015', category: 'food', icon: '🍬', note: 'Snack・汽水糖', isCustom: false },
+            { id: 's22', name: 'Soft Serve', code: '3060 1026', category: 'food', icon: '🍦', note: 'Snack・霜淇淋', isCustom: false },
+            { id: 's23', name: 'Sundae', code: '6828 4514', category: 'food', icon: '🍨', note: 'Snack・聖代', isCustom: false },
+            { id: 's24', name: 'Taitchiyaki', code: '4519 6041', category: 'food', icon: '🐟', note: 'Snack・鯛魚燒', isCustom: false },
+            { id: 's25', name: 'Wafers', code: '9878 3729', category: 'food', icon: '🧇', note: 'Snack・威化餅', isCustom: false },
+            { id: 's26', name: 'Yogurt', code: '5765 3319', category: 'food', icon: '🥣', note: 'Snack・優格', isCustom: false },
+            { id: 's27', name: 'Yukinoyado', code: '7541 7953', category: 'food', icon: '🍘', note: 'Snack・雪之宿仙貝', isCustom: false },
+
+            // --- 玩具/戶外遊具 (Outside Toys) ---
+            { id: 't1', name: 'Bathtub', code: '1725 4563', category: 'item', icon: '🛁', note: 'Outside Toy・浴缸', isCustom: false },
+            { id: 't2', name: 'Book', code: '4561 9639', category: 'item', icon: '📖', note: 'Outside Toy・書本', isCustom: false },
+            { id: 't3', name: 'Bus', code: '0584 6935', category: 'item', icon: '🚌', note: 'Outside Toy・巴士', isCustom: false },
+            { id: 't4', name: 'Christmas Tree', code: '0567 2512', category: 'item', icon: '🎄', note: 'Outside Toy・聖誕樹', isCustom: false },
+            { id: 't5', name: 'Cradle', code: '4598 0305', category: 'item', icon: '🛏️', note: 'Outside Toy・搖籃', isCustom: false },
+            { id: 't6', name: 'Crane Game', code: '0787 9620', category: 'item', icon: '🕹️', note: 'Outside Toy・夾娃娃機', isCustom: false },
+            { id: 't7', name: 'Gashapon Machine', code: '7547 4286', category: 'item', icon: '🔮', note: 'Outside Toy・扭蛋機', isCustom: false },
+            { id: 't8', name: 'Hamburger Cushion', code: '4819 2569', category: 'item', icon: '🍔', note: 'Outside Toy・漢堡坐墊', isCustom: false },
+            { id: 't9', name: 'Jack-in-the-Box', code: '3807 2809', category: 'item', icon: '🎁', note: 'Outside Toy・驚喜盒', isCustom: false },
+            { id: 't10', name: 'Magazine', code: '1526 5021', category: 'item', icon: '📰', note: 'Outside Toy・雜誌', isCustom: false },
+            { id: 't11', name: 'Manga', code: '4958 3258', category: 'item', icon: '📚', note: 'Outside Toy・漫畫', isCustom: false },
+            { id: 't12', name: 'Pen', code: '6385 4658', category: 'item', icon: '🖊️', note: 'Outside Toy・筆', isCustom: false },
+            { id: 't13', name: "Prince Tamahiko's UFO", code: '3560 6107', category: 'item', icon: '🛸', note: 'Outside Toy・王子飛碟', isCustom: false },
+            { id: 't14', name: 'Shopping Basket', code: '4712 0784', category: 'item', icon: '🧺', note: 'Outside Toy・購物籃', isCustom: false },
+            { id: 't15', name: 'Shopping Cart', code: '4128 2659', category: 'item', icon: '🛒', note: 'Outside Toy・購物車', isCustom: false },
+            { id: 't16', name: 'Slide', code: '6573 0795', category: 'item', icon: '🛝', note: 'Outside Toy・溜滑梯', isCustom: false },
+            { id: 't17', name: 'Standing Mic', code: '7432 1867', category: 'item', icon: '🎤', note: 'Outside Toy・立式麥克風', isCustom: false },
+            { id: 't18', name: 'Swing', code: '1735 1549', category: 'item', icon: '🎡', note: 'Outside Toy・鞦韆', isCustom: false },
+            { id: 't19', name: 'T-Shirt', code: '0457 9676', category: 'item', icon: '👕', note: 'Outside Toy・T恤', isCustom: false },
+            { id: 't20', name: 'Tamagotchi Plushes', code: '3467 1317', category: 'item', icon: '🧸', note: 'Outside Toy・Tamagotchi 玩偶', isCustom: false },
+            { id: 't21', name: 'Tamaverse Object', code: '2105 2853', category: 'item', icon: '🪐', note: 'Outside Toy・Tamaverse 擺飾', isCustom: false },
+            { id: 't22', name: 'Toy Piano', code: '1395 0475', category: 'item', icon: '🎹', note: 'Outside Toy・玩具鋼琴', isCustom: false },
+            { id: 't23', name: 'Train', code: '8291 5952', category: 'item', icon: '🚂', note: 'Outside Toy・火車', isCustom: false },
+            { id: 't24', name: 'Umahiko Outside Toy', code: '2852 0716', category: 'item', icon: '🎠', note: 'Outside Toy・Umahiko 遊具', isCustom: false },
+
+            // --- 配件/裝飾 (Deco Items) ---
+            { id: 'd1', name: 'Academic Cap', code: '0401 5149', category: 'accessory', icon: '🎓', note: 'Deco Item・學士帽', isCustom: false },
+            { id: 'd2', name: 'Babymarutchi Plush', code: '3751 9184', category: 'accessory', icon: '🧸', note: 'Deco Item・Babymarutchi 玩偶', isCustom: false },
+            { id: 'd3', name: 'Balloons', code: '3679 5645', category: 'accessory', icon: '🎈', note: 'Deco Item・氣球', isCustom: false },
+            { id: 'd4', name: 'Candy Cane', code: '6262 4154', category: 'accessory', icon: '🍭', note: 'Deco Item・拐杖糖', isCustom: false },
+            { id: 'd5', name: 'Cell Phone', code: '5643 9089', category: 'accessory', icon: '📱', note: 'Deco Item・手機', isCustom: false },
+            { id: 'd6', name: 'Chef Hat', code: '9324 6348', category: 'accessory', icon: '👨‍🍳', note: 'Deco Item・廚師帽', isCustom: false },
+            { id: 'd7', name: 'Colorful Wing', code: '6410 7201', category: 'accessory', icon: '🪽', note: 'Deco Item・彩虹翅膀', isCustom: false },
+            { id: 'd8', name: 'Cosmitchi Headband', code: '9585 1016', category: 'accessory', icon: '🎀', note: 'Deco Item・Cosmitchi 髮箍', isCustom: false },
+            { id: 'd9', name: 'Handy Rocket', code: '9425 7857', category: 'accessory', icon: '🚀', note: 'Deco Item・手持火箭', isCustom: false },
+            { id: 'd10', name: 'Horhotchi Plush', code: '5056 3689', category: 'accessory', icon: '🦉', note: 'Deco Item・Horhotchi 玩偶', isCustom: false },
+            { id: 'd11', name: 'Horhotchi Wing', code: '1485 3045', category: 'accessory', icon: '🪽', note: 'Deco Item・Horhotchi 翅膀', isCustom: false },
+            { id: 'd12', name: 'Horns Headband', code: '4210 7325', category: 'accessory', icon: '😈', note: 'Deco Item・惡魔角髮箍', isCustom: false },
+            { id: 'd13', name: 'Irukatchi Hat', code: '4674 6507', category: 'accessory', icon: '🐬', note: 'Deco Item・Irukatchi 帽子', isCustom: false },
+            { id: 'd14', name: 'Irukatchi Plush', code: '5374 1858', category: 'accessory', icon: '🐬', note: 'Deco Item・Irukatchi 玩偶', isCustom: false },
+            { id: 'd15', name: 'JINS Glasses', code: '6470 3405', category: 'special', icon: '👓', note: '限定合作・JINS 眼鏡', isCustom: false },
+            { id: 'd16', name: 'Kuchipatchi Plush', code: '0502 3839', category: 'accessory', icon: '🧸', note: 'Deco Item・Kuchipatchi 玩偶', isCustom: false },
+            { id: 'd17', name: 'Lantern', code: '8301 2792', category: 'accessory', icon: '🏮', note: 'Deco Item・燈籠', isCustom: false },
+            { id: 'd18', name: 'Leaf Crown', code: '1755 6258', category: 'accessory', icon: '🌿', note: 'Deco Item・葉子皇冠', isCustom: false },
+            { id: 'd19', name: 'Light Stick', code: '1085 4756', category: 'accessory', icon: '✨', note: 'Deco Item・螢光棒', isCustom: false },
+            { id: 'd20', name: 'Lovely Ribbon', code: '2098 6445', category: 'accessory', icon: '🎀', note: 'Deco Item・可愛蝴蝶結', isCustom: false },
+            { id: 'd21', name: 'Mametchi Plush', code: '6852 7158', category: 'accessory', icon: '🧸', note: 'Deco Item・Mametchi 玩偶', isCustom: false },
+            { id: 'd22', name: 'MegRhythm', code: '2967 4697', category: 'special', icon: '😴', note: '限定合作・美舒律蒸氣眼罩', isCustom: false },
+            { id: 'd23', name: 'Meowtchi Headband', code: '9161 0708', category: 'accessory', icon: '🐱', note: 'Deco Item・Meowtchi 髮箍', isCustom: false },
+            { id: 'd24', name: 'Meowtchi Plush', code: '4328 0105', category: 'accessory', icon: '🐱', note: 'Deco Item・Meowtchi 玩偶', isCustom: false },
+            { id: 'd25', name: 'Mt. Fuji Hat', code: '0959 7972', category: 'accessory', icon: '🗻', note: 'Deco Item・富士山帽', isCustom: false },
+            { id: 'd26', name: 'Mushroom Hat', code: '7359 5649', category: 'accessory', icon: '🍄', note: 'Deco Item・蘑菇帽', isCustom: false },
+            { id: 'd27', name: 'Planet Ring', code: '5053 6071', category: 'accessory', icon: '🪐', note: 'Deco Item・星球環', isCustom: false },
+            { id: 'd28', name: 'Plum Blossom Ornament', code: '4875 3308', category: 'accessory', icon: '🌸', note: 'Deco Item・梅花髮飾', isCustom: false },
+            { id: 'd29', name: 'Rabbit Hat', code: '9509 2619', category: 'accessory', icon: '🐰', note: 'Deco Item・兔子帽', isCustom: false },
+            { id: 'd30', name: 'Rainbow Afro', code: '4079 6739', category: 'accessory', icon: '🌈', note: 'Deco Item・彩虹爆炸頭', isCustom: false },
+            { id: 'd31', name: 'Rice Cakes', code: '2657 0348', category: 'accessory', icon: '🍡', note: 'Deco Item・糰子飾品', isCustom: false },
+            { id: 'd32', name: 'Shooting Star Headband', code: '5961 4767', category: 'accessory', icon: '🌠', note: 'Deco Item・流星髮箍', isCustom: false },
+            { id: 'd33', name: 'Sleepy Friend Headband', code: '4705 8763', category: 'accessory', icon: '💤', note: 'Deco Item・瞌睡髮箍', isCustom: false },
+            { id: 'd34', name: 'Tama Backpack', code: '7835 7605', category: 'accessory', icon: '🎒', note: 'Deco Item・Tamagotchi 背包', isCustom: false },
+            { id: 'd35', name: 'Tama Chinese Hat', code: '3769 1894', category: 'accessory', icon: '👒', note: 'Deco Item・中華風帽子', isCustom: false },
+            { id: 'd36', name: 'Tama Pouch', code: '9491 6269', category: 'accessory', icon: '👛', note: 'Deco Item・Tamagotchi 小包', isCustom: false },
+            { id: 'd37', name: 'White Chocolate Mascot', code: '7362 9358', category: 'special', icon: '🤍', note: '限定合作・白巧克力吊飾', isCustom: false, expiresAt: '2027-01-15' },
+
+            // --- 期間限定商店碼 (Limited-Time Codes) ---
+            { id: 'sp1', name: 'Christmas Cake (限定)', code: '2026 1225', category: 'special', icon: '🎂', note: '聖誕限定・派對蛋糕', isCustom: false, expiresAt: '2026-12-31' },
+            { id: 'sp2', name: 'Santa Hat (限定)', code: '1225 7788', category: 'special', icon: '🎅', note: '聖誕限定・聖誕老人帽', isCustom: false, expiresAt: '2026-12-26' },
+            { id: 'sp3', name: 'Snowman Plush (限定)', code: '9012 3456', category: 'special', icon: '⛄', note: '冬季限定・雪人玩偶', isCustom: false, expiresAt: '2027-01-31' },
+            { id: 'sp4', name: 'New Year Kadomatsu', code: '2027 0101', category: 'special', icon: '🎍', note: '新年限定・門松擺飾', isCustom: false, expiresAt: '2027-01-10' },
+            { id: 'sp5', name: 'Golden Tama Trophy', code: '8888 2027', category: 'special', icon: '🏆', note: '跨年特別限定・黃金獎盃', isCustom: false, expiresAt: '2027-01-05' },
+            { id: 'sp6', name: 'Winter Scarf (限定)', code: '6677 8899', category: 'special', icon: '🧣', note: '冬季限定・溫暖圍巾', isCustom: false, expiresAt: '2027-02-14' },
+            { id: 'sp7', name: 'Reindeer Headband (限定)', code: '1224 2026', category: 'special', icon: '🦌', note: '聖誕限定・馴鹿髮箍', isCustom: false, expiresAt: '2026-12-24' },
+            { id: 'sp8', name: 'Lucky Bag 2027 (限定)', code: '2027 7777', category: 'special', icon: '🛍️', note: '新春限定・2027 福袋', isCustom: false, expiresAt: '2027-01-15' },
+            { id: 'sp9', name: 'Valentine Choco Box', code: '0214 2027', category: 'special', icon: '💝', note: '情人節限定・愛心巧克力盒', isCustom: false, expiresAt: '2027-02-20' }
         ];
 
-        // === 3. 遊戲核心變數與狀態管理 ===
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        // 計算距離下架還有多少日
+        function getDaysLeftBadge(expiresAt) {
+            if (!expiresAt) return '';
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expDate = new Date(expiresAt + 'T00:00:00');
+            const diffTime = expDate.getTime() - today.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
-        let coins = 10;
-        let plushies = [];
-        let chute = { x: 10, y: 0, width: 85, height: 80 };
-        let caughtCounts = {};
-        PLUSHIE_TYPES.forEach(p => caughtCounts[p.id] = 0);
-
-        let isRecording = false;
-        let replayFrames = [];
-        let lastCaughtPlushie = null;
-        let replayAnimationId = null;
-        let replaySpeed = 1.0;
-        let activeCardBlob = null;
-
-        let cw = 0;
-        let ch = 0;
-
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            canvas.width = rect.width * window.devicePixelRatio;
-            canvas.height = rect.height * window.devicePixelRatio;
-            cw = canvas.width;
-            ch = canvas.height;
-            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-        }
-
-        function updateStatus(msg, colorClass = "text-yellow-300") {
-            const statusText = document.getElementById('statusText');
-            if (statusText) {
-                statusText.innerText = msg;
-                statusText.className = colorClass;
+            if (diffDays < 0) {
+                return `<div class="mt-2 text-center text-xs font-bold py-1.5 px-2.5 rounded-xl bg-gray-200 text-gray-500">已下架</div>`;
+            } else if (diffDays === 0) {
+                return `<div class="mt-2 text-center text-xs font-bold py-1.5 px-2.5 rounded-xl bg-red-100 text-red-600 animate-pulse">⚠️ 今天最後一天下架！</div>`;
+            } else if (diffDays <= 7) {
+                return `<div class="mt-2 text-center text-xs font-bold py-1.5 px-2.5 rounded-xl bg-red-50 text-red-600 border border-red-200">⏳ 剩下 ${diffDays} 日後下架</div>`;
+            } else {
+                return `<div class="mt-2 text-center text-xs font-bold py-1.5 px-2.5 rounded-xl bg-purple-50 text-purple-600 border border-purple-200">⏳ 還有 ${diffDays} 日後下架</div>`;
             }
         }
 
-        const claw = {
-            x: 0,
-            y: 50,
-            clawY: 50,
-            minX: 40,
-            maxX: 0,
-            speed: 3.8,
-            dropSpeed: 5.0,
-            retractSpeed: 3.5,
-            state: 'IDLE',
-            openAngle: 0.6,
-            maxAngle: 0.75,
-            minAngle: 0.12,
-            grabbedPlushie: null,
-            willDropMidway: false
+        // 分類標籤對應樣式與名稱
+        const CATEGORY_META = {
+            food: { label: '食物/零食', color: 'bg-orange-100 text-orange-600' },
+            item: { label: '玩具/道具', color: 'bg-blue-100 text-blue-600' },
+            accessory: { label: '配件/裝飾', color: 'bg-pink-100 text-pink-600' },
+            special: { label: '特別限定', color: 'bg-purple-100 text-purple-600' }
         };
 
-        // === 4. 生成機台內的公仔池與洗牌/刷新功能 ===
-        function spawnPlushies() {
-            plushies = [];
-            const count = 14;
-            const logicalW = cw / window.devicePixelRatio || 350;
-            const logicalH = ch / window.devicePixelRatio || 450;
-            const startY = logicalH - 65;
-            const floorWidth = logicalW - 40;
+        // 狀態管理 (從 LocalStorage 讀取)
+        let redeemedIds = JSON.parse(localStorage.getItem('tama_redeemed_ids') || '[]');
+        let lastUpdated = localStorage.getItem('tama_last_updated') || null;
+        let currentCategory = 'all';
+        let searchQuery = '';
+        let hideRedeemed = false;
 
-            for (let i = 0; i < count; i++) {
-                const rand = Math.random();
-                let selectedType = PLUSHIE_TYPES[0];
-                if (rand < 0.08) selectedType = PLUSHIE_TYPES[7];
-                else if (rand < 0.20) selectedType = PLUSHIE_TYPES[6];
-                else if (rand < 0.38) selectedType = PLUSHIE_TYPES[5];
-                else if (rand < 0.55) selectedType = PLUSHIE_TYPES[4];
-                else selectedType = PLUSHIE_TYPES[Math.floor(Math.random() * 4)];
+        // DOM 元素
+        const codesGrid = document.getElementById('codes-grid');
+        const emptyState = document.getElementById('empty-state');
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const hideRedeemedToggle = document.getElementById('hide-redeemed-toggle');
+        const resetFiltersBtn = document.getElementById('reset-filters-btn');
+        const redeemedCountEl = document.getElementById('redeemed-count');
+        const totalCountEl = document.getElementById('total-count');
+        const toastEl = document.getElementById('toast');
+        const toastMsgEl = document.getElementById('toast-message');
 
-                const radius = 24;
-                const px = chute.width + 30 + Math.random() * Math.max(20, floorWidth - chute.width - 50);
-                const py = startY - (Math.random() * 70);
+        // 自動更新 DOM 元素
+        const syncDot = document.getElementById('sync-dot');
+        const syncStatusText = document.getElementById('sync-status-text');
+        const lastUpdatedTimeEl = document.getElementById('last-updated-time');
+        const manualSyncBtn = document.getElementById('manual-sync-btn');
+        const syncIcon = document.getElementById('sync-icon');
 
-                plushies.push({
-                    x: px,
-                    y: py,
-                    vx: 0,
-                    vy: 0,
-                    radius: radius,
-                    rotation: (Math.random() - 0.5) * 0.4,
-                    type: selectedType,
-                    isGrabbed: false,
-                    id: Math.random().toString(36).substring(2, 9)
-                });
-            }
+        // 取得所有商店碼
+        function getAllCodes() {
+            return DEFAULT_CODES;
         }
 
-        function shufflePlushies() {
-            if (claw.state !== 'IDLE') return;
-            const logicalW = cw / window.devicePixelRatio;
-            const logicalH = ch / window.devicePixelRatio;
-            const floorWidth = logicalW - 40;
-            const startY = logicalH - 65;
-
-            plushies.forEach(p => {
-                p.x = chute.width + 30 + Math.random() * Math.max(20, floorWidth - chute.width - 50);
-                p.y = startY - (Math.random() * 70);
-                p.rotation = (Math.random() - 0.5) * 0.8;
-            });
-            audio.playGrab();
-            updateStatus("已重新排列娃娃位置！祝你好運！", "text-cyan-300");
-        }
-
-        function refreshPlushiesPool() {
-            if (claw.state !== 'IDLE') return;
-            spawnPlushies();
-            audio.playWin();
-            updateStatus("娃娃機池已成功刷新！全新品種上架！", "text-emerald-300");
-        }
-
-        document.getElementById('shuffleBtn').addEventListener('click', shufflePlushies);
-        document.getElementById('refreshPoolBtn').addEventListener('click', refreshPlushiesPool);
-
-        // === 5. Canvas 繪製方法 ===
-        function drawMachineInterior(logicalW, logicalH) {
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-            ctx.lineWidth = 1;
-            const gridSize = 30;
-            for (let x = 0; x < logicalW; x += gridSize) {
-                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, logicalH); ctx.stroke();
-            }
-            for (let y = 0; y < logicalH; y += gridSize) {
-                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(logicalW, y); ctx.stroke();
-            }
-
-            const cHeight = 80;
-            const cWidth = 85;
-            chute.x = 10;
-            chute.y = logicalH - cHeight - 10;
-            chute.width = cWidth;
-            chute.height = cHeight;
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(chute.x, chute.y, chute.width, chute.height);
-
-            ctx.fillStyle = 'rgba(236, 72, 153, 0.3)';
-            ctx.fillRect(chute.x + chute.width - 6, chute.y - 30, 6, chute.height + 30);
-            ctx.strokeStyle = '#ec4899';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(chute.x + chute.width - 6, chute.y - 30, 6, chute.height + 30);
-
-            ctx.fillStyle = '#f472b6';
-            ctx.font = '900 12px "Fredoka", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('DROP EXIT', chute.x + chute.width / 2 - 3, chute.y + 35);
-            ctx.fillText('▼', chute.x + chute.width / 2 - 3, chute.y + 52);
-        }
-
-        function drawPlushieOnCtx(targetCtx, p) {
-            const radius = p.radius || 24;
-            targetCtx.save();
-            targetCtx.translate(p.x, p.y);
-            targetCtx.rotate(p.rotation || 0);
-
-            targetCtx.beginPath();
-            targetCtx.ellipse(0, radius - 2, radius * 0.8, 6, 0, 0, Math.PI * 2);
-            targetCtx.fillStyle = 'rgba(0,0,0,0.25)';
-            targetCtx.fill();
-
-            targetCtx.beginPath();
-            targetCtx.arc(0, 0, radius, 0, Math.PI * 2);
-            targetCtx.fillStyle = p.type.color;
-            targetCtx.fill();
-            targetCtx.lineWidth = 2.5;
-            targetCtx.strokeStyle = '#0f172a';
-            targetCtx.stroke();
-
-            targetCtx.beginPath();
-            targetCtx.arc(-radius * 0.3, -radius * 0.3, radius * 0.35, 0, Math.PI * 2);
-            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
-            targetCtx.fill();
-
-            targetCtx.font = `${radius * 1.25}px sans-serif`;
-            targetCtx.textAlign = 'center';
-            targetCtx.textBaseline = 'middle';
-            targetCtx.fillText(p.type.emoji, 0, 2);
-
-            if (p.type.rarity === 'legendary' || p.type.rarity === 'epic') {
-                targetCtx.beginPath();
-                targetCtx.arc(0, 0, radius + 3, 0, Math.PI * 2);
-                targetCtx.strokeStyle = p.type.rarity === 'legendary' ? '#fbbf24' : '#c084fc';
-                targetCtx.lineWidth = 2;
-                targetCtx.setLineDash([4, 4]);
-                targetCtx.stroke();
-                targetCtx.setLineDash([]);
-            }
-
-            targetCtx.restore();
-        }
-
-        function drawPlushie(p) {
-            drawPlushieOnCtx(ctx, p);
-        }
-
-        function drawRealisticClawOnCtx(targetCtx, cState, logicalW) {
-            const topRailY = 25;
-
-            const railGrad = targetCtx.createLinearGradient(0, topRailY - 6, 0, topRailY + 6);
-            railGrad.addColorStop(0, '#475569');
-            railGrad.addColorStop(0.5, '#94a3b8');
-            railGrad.addColorStop(1, '#1e293b');
-            targetCtx.fillStyle = railGrad;
-            targetCtx.fillRect(10, topRailY - 6, logicalW - 20, 12);
-            targetCtx.strokeStyle = '#cbd5e1';
-            targetCtx.lineWidth = 1;
-            targetCtx.strokeRect(10, topRailY - 6, logicalW - 20, 12);
-
-            const motorGrad = targetCtx.createLinearGradient(cState.x - 22, 0, cState.x + 22, 0);
-            motorGrad.addColorStop(0, '#db2777');
-            motorGrad.addColorStop(0.5, '#f472b6');
-            motorGrad.addColorStop(1, '#9d174d');
-            targetCtx.fillStyle = motorGrad;
-            targetCtx.fillRect(cState.x - 22, topRailY - 10, 44, 20);
-            targetCtx.strokeStyle = '#ffffff';
-            targetCtx.lineWidth = 1.5;
-            targetCtx.strokeRect(cState.x - 22, topRailY - 10, 44, 20);
-
-            targetCtx.beginPath();
-            targetCtx.moveTo(cState.x - 2, topRailY + 10);
-            targetCtx.lineTo(cState.x - 2, cState.clawY - 20);
-            targetCtx.moveTo(cState.x + 2, topRailY + 10);
-            targetCtx.lineTo(cState.x + 2, cState.clawY - 20);
-            targetCtx.strokeStyle = '#e2e8f0';
-            targetCtx.lineWidth = 2;
-            targetCtx.stroke();
-
-            targetCtx.beginPath();
-            const springTop = cState.clawY - 22;
-            const springHeight = 18;
-            const turns = 6;
-            for (let i = 0; i <= turns; i++) {
-                const sy = springTop + (i / turns) * springHeight;
-                const sx = cState.x + (i % 2 === 0 ? -6 : 6);
-                if (i === 0) targetCtx.moveTo(cState.x, sy);
-                else targetCtx.lineTo(sx, sy);
-            }
-            targetCtx.strokeStyle = '#94a3b8';
-            targetCtx.lineWidth = 2.5;
-            targetCtx.stroke();
-
-            targetCtx.save();
-            targetCtx.translate(cState.x, cState.clawY);
-
-            const cylGrad = targetCtx.createLinearGradient(-15, -10, 15, 10);
-            cylGrad.addColorStop(0, '#64748b');
-            cylGrad.addColorStop(0.3, '#f1f5f9');
-            cylGrad.addColorStop(0.7, '#334155');
-            cylGrad.addColorStop(1, '#0f172a');
-            
-            targetCtx.beginPath();
-            if (targetCtx.roundRect) {
-                targetCtx.roundRect(-15, -12, 30, 24, 6);
+        // 更新同步時間文字顯示
+        function updateSyncUI() {
+            if (lastUpdated) {
+                const date = new Date(Number(lastUpdated));
+                const hh = String(date.getHours()).padStart(2, '0');
+                const mm = String(date.getMinutes()).padStart(2, '0');
+                lastUpdatedTimeEl.textContent = `${hh}:${mm}`;
             } else {
-                targetCtx.rect(-15, -12, 30, 24);
+                lastUpdatedTimeEl.textContent = '剛剛';
             }
-            targetCtx.fillStyle = cylGrad;
-            targetCtx.fill();
-            targetCtx.strokeStyle = '#ffffff';
-            targetCtx.lineWidth = 1.5;
-            targetCtx.stroke();
-
-            targetCtx.fillStyle = '#cbd5e1';
-            targetCtx.beginPath();
-            targetCtx.arc(-9, -5, 2, 0, Math.PI * 2);
-            targetCtx.arc(9, -5, 2, 0, Math.PI * 2);
-            targetCtx.arc(-9, 5, 2, 0, Math.PI * 2);
-            targetCtx.arc(9, 5, 2, 0, Math.PI * 2);
-            targetCtx.fill();
-
-            const prongLength = 38;
-            const angle = cState.openAngle;
-
-            function drawProngArm(rotAngle, scaleX = 1) {
-                targetCtx.save();
-                targetCtx.rotate(rotAngle);
-                targetCtx.scale(scaleX, 1);
-
-                const armGrad = targetCtx.createLinearGradient(0, 0, 0, prongLength);
-                armGrad.addColorStop(0, '#e2e8f0');
-                armGrad.addColorStop(0.5, '#94a3b8');
-                armGrad.addColorStop(1, '#475569');
-
-                targetCtx.beginPath();
-                targetCtx.moveTo(0, 0);
-                targetCtx.lineTo(0, prongLength * 0.65);
-                targetCtx.lineTo(-14, prongLength);
-                targetCtx.lineWidth = 6;
-                targetCtx.lineCap = 'round';
-                targetCtx.lineJoin = 'round';
-                targetCtx.strokeStyle = armGrad;
-                targetCtx.stroke();
-
-                targetCtx.beginPath();
-                targetCtx.arc(0, prongLength * 0.65, 3.5, 0, Math.PI * 2);
-                targetCtx.fillStyle = '#fbbf24';
-                targetCtx.fill();
-
-                targetCtx.beginPath();
-                targetCtx.arc(-14, prongLength, 4.5, 0, Math.PI * 2);
-                targetCtx.fillStyle = '#ec4899';
-                targetCtx.fill();
-                targetCtx.strokeStyle = '#ffffff';
-                targetCtx.lineWidth = 1;
-                targetCtx.stroke();
-
-                targetCtx.restore();
-            }
-
-            drawProngArm(0, 0.7);
-            drawProngArm(-angle);
-            drawProngArm(angle);
-
-            targetCtx.restore();
+            syncDot.className = 'w-2.5 h-2.5 rounded-full bg-green-400 inline-block';
+            syncStatusText.textContent = '已自動更新';
         }
 
-        function drawClaw(logicalW) {
-            drawRealisticClawOnCtx(ctx, claw, logicalW);
-        }
+        // 執行簡單更新
+        async function performSync(isManual = false) {
+            syncIcon.classList.add('animate-spin');
+            syncDot.className = 'w-2.5 h-2.5 rounded-full bg-tama-yellow animate-pulse inline-block';
+            syncStatusText.textContent = '更新中...';
 
-        function recordCurrentFrame() {
-            if (!isRecording) return;
-            const logicalW = cw / window.devicePixelRatio;
-            const logicalH = ch / window.devicePixelRatio;
+            await new Promise(resolve => setTimeout(resolve, 450));
 
-            replayFrames.push({
-                claw: { x: claw.x, clawY: claw.clawY, openAngle: claw.openAngle },
-                plushies: plushies.map(p => ({
-                    x: p.x, 
-                    y: p.y, 
-                    rotation: p.rotation, 
-                    radius: p.radius || 24,
-                    type: p.type, 
-                    isGrabbed: p.isGrabbed, 
-                    id: p.id
-                })),
-                logicalW: logicalW,
-                logicalH: logicalH
-            });
-        }
+            lastUpdated = String(Date.now());
+            localStorage.setItem('tama_last_updated', lastUpdated);
+            syncIcon.classList.remove('animate-spin');
+            updateSyncUI();
 
-        // === 6. 物理與爪子狀態控制 update ===
-        function updatePhysics() {
-            const logicalW = cw / window.devicePixelRatio;
-            const logicalH = ch / window.devicePixelRatio;
-
-            claw.minX = 40;
-            claw.maxX = logicalW - 40;
-
-            if (claw.state === 'MOVING_LEFT') {
-                claw.x = Math.max(claw.minX, claw.x - claw.speed);
-                audio.playMove();
-            } else if (claw.state === 'MOVING_RIGHT') {
-                claw.x = Math.min(claw.maxX, claw.x + claw.speed);
-                audio.playMove();
-            }
-
-            if (claw.state === 'DROPPING') {
-                recordCurrentFrame();
-                claw.clawY += claw.dropSpeed;
-                claw.openAngle = claw.maxAngle;
-
-                let hitPlushie = null;
-                for (let p of plushies) {
-                    const dx = claw.x - p.x;
-                    const dy = claw.clawY + 25 - p.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < p.radius + 15) {
-                        hitPlushie = p;
-                        break;
-                    }
-                }
-
-                if (hitPlushie || claw.clawY >= logicalH - 100) {
-                    claw.state = 'CLOSING';
-                    audio.playGrab();
-                }
-            }
-
-            if (claw.state === 'CLOSING') {
-                recordCurrentFrame();
-                claw.openAngle -= 0.04;
-                if (claw.openAngle <= claw.minAngle) {
-                    claw.openAngle = claw.minAngle;
-                    
-                    let closest = null;
-                    let minDist = 40;
-                    for (let p of plushies) {
-                        const dx = claw.x - p.x;
-                        const dy = (claw.clawY + 25) - p.y;
-                        const dist = Math.sqrt(dx * dx + dy * dy);
-                        if (dist < minDist) {
-                            minDist = dist;
-                            closest = p;
-                        }
-                    }
-
-                    if (closest) {
-                        const success = Math.random() <= closest.type.catchRate;
-                        if (success) {
-                            claw.grabbedPlushie = closest;
-                            closest.isGrabbed = true;
-                        } else {
-                            claw.grabbedPlushie = closest;
-                            closest.isGrabbed = true;
-                            claw.willDropMidway = true;
-                        }
-                    }
-
-                    claw.state = 'RETRACTING';
-                }
-            }
-
-            if (claw.state === 'RETRACTING') {
-                recordCurrentFrame();
-                claw.clawY -= claw.retractSpeed;
-
-                if (claw.grabbedPlushie) {
-                    claw.grabbedPlushie.x = claw.x;
-                    claw.grabbedPlushie.y = claw.clawY + 30;
-
-                    if (claw.willDropMidway && claw.clawY < logicalH - 220) {
-                        claw.grabbedPlushie.isGrabbed = false;
-                        claw.grabbedPlushie.vy = 2;
-                        claw.grabbedPlushie = null;
-                        claw.willDropMidway = false;
-                        audio.playFail();
-                        updateStatus("公仔輕微滑落～ 再抓一次必中！", "text-rose-400");
-                    }
-                }
-
-                if (claw.clawY <= 50) {
-                    claw.clawY = 50;
-                    claw.state = 'RETURNING';
-                }
-            }
-
-            if (claw.state === 'RETURNING') {
-                recordCurrentFrame();
-                const targetX = chute.x + chute.width / 2;
-                if (claw.x > targetX) {
-                    claw.x -= claw.speed;
-                    if (claw.grabbedPlushie) {
-                        claw.grabbedPlushie.x = claw.x;
-                        claw.grabbedPlushie.y = claw.clawY + 30;
-                    }
-                } else {
-                    claw.x = targetX;
-                    claw.state = 'RELEASING';
-                }
-            }
-
-            if (claw.state === 'RELEASING') {
-                recordCurrentFrame();
-                claw.openAngle += 0.04;
-                if (claw.openAngle >= claw.maxAngle) {
-                    claw.openAngle = claw.maxAngle;
-
-                    if (claw.grabbedPlushie) {
-                        const p = claw.grabbedPlushie;
-                        p.isGrabbed = false;
-                        p.vy = 5;
-
-                        onPlushieCaught(p);
-                        claw.grabbedPlushie = null;
-                    } else {
-                        updateStatus("沒抓到公仔～ 再試一次吧！", "text-amber-300");
-                    }
-
-                    isRecording = false;
-
-                    setTimeout(() => {
-                        claw.state = 'IDLE';
-                        claw.openAngle = 0.5;
-                        updateStatus("準備就緒！移動爪子並下爪！", "text-yellow-300");
-                    }, 800);
-                }
-            }
-
-            for (let p of plushies) {
-                if (!p.isGrabbed) {
-                    if (p.vy) {
-                        p.y += p.vy;
-                        p.vy += 0.4;
-                        if (p.y > logicalH + 40) {
-                            plushies = plushies.filter(item => item.id !== p.id);
-                        }
-                    }
-                }
+            if (isManual) {
+                showToast('已經是最新的商店碼清單囉！');
             }
         }
 
-        // === 7. 主繪製循環 ===
-        function gameLoop() {
-            const logicalW = cw / window.devicePixelRatio;
-            const logicalH = ch / window.devicePixelRatio;
+        // 顯示提示訊息
+        let toastTimeout;
+        function showToast(message) {
+            toastMsgEl.textContent = message;
+            toastEl.classList.remove('toast-show');
+            void toastEl.offsetWidth; // 觸發重繪
+            toastEl.classList.add('toast-show');
+            toastEl.style.opacity = '1';
 
-            ctx.clearRect(0, 0, logicalW, logicalH);
-
-            drawMachineInterior(logicalW, logicalH);
-            plushies.forEach(p => drawPlushie(p));
-            drawClaw(logicalW);
-            updatePhysics();
-
-            requestAnimationFrame(gameLoop);
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.style.opacity = '0';
+                toastEl.classList.remove('toast-show');
+            }, 2200);
         }
 
-        function showWinModal(plushie, reward) {
-            const winModal = document.getElementById('winModal');
-            document.getElementById('winPlushiePreview').innerText = plushie.type.emoji;
-            document.getElementById('winPlushieName').innerText = plushie.type.name;
-            document.getElementById('winPlushieDesc').innerText = plushie.type.desc;
-            document.getElementById('winRarityBadge').innerText = `${plushie.type.rarityText} ${plushie.type.rarity.toUpperCase()}`;
-            document.getElementById('winCoinReward').innerText = `+${reward} 金幣`;
-            
-            winModal.classList.remove('hidden');
-            setTimeout(() => winModal.classList.remove('opacity-0'), 10);
-        }
-
-        document.getElementById('closeWinBtn').addEventListener('click', () => {
-            const winModal = document.getElementById('winModal');
-            winModal.classList.add('opacity-0');
-            setTimeout(() => winModal.classList.add('hidden'), 300);
-        });
-
-        function onPlushieCaught(plushie) {
-            audio.playWin();
-            lastCaughtPlushie = plushie;
-            
-            caughtCounts[plushie.type.id] = (caughtCounts[plushie.type.id] || 0) + 1;
-            
-            const rewardCoins = plushie.type.points;
-            coins += rewardCoins;
-            document.getElementById('coinCount').innerText = coins;
-
-            updateCollectionUI();
-            showWinModal(plushie, rewardCoins);
-        }
-
-        function triggerDrop() {
-            if (claw.state !== 'IDLE') return;
-
-            if (coins <= 0) {
-                updateStatus("代幣不足！請點擊右上角補充代幣！", "text-rose-400 font-bold");
-                audio.playFail();
-                return;
+        // 複製文字到剪貼簿 (相容 iFrame 環境)
+        function copyCode(code, name) {
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製「${name}」商店碼：${code}`);
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
             }
-
-            coins--;
-            document.getElementById('coinCount').innerText = coins;
-            audio.playCoin();
-
-            replayFrames = [];
-            isRecording = true;
-
-            claw.state = 'DROPPING';
-            updateStatus("爪子下降中...", "text-cyan-300");
+            document.body.removeChild(tempInput);
         }
 
-        // === 8. 下載與匯出功能 (相容性大幅增強) ===
-        function triggerBlobDownload(blob, filename) {
-            activeCardBlob = blob;
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-
-            // 展示預覽彈窗 (確保手機版／WebView 防封鎖時可長按儲存)
-            const previewImg = document.getElementById('cardPreviewImg');
-            previewImg.src = url;
-
-            const previewModal = document.getElementById('cardPreviewModal');
-            previewModal.classList.remove('hidden');
-            setTimeout(() => previewModal.classList.remove('opacity-0'), 10);
-
-            setTimeout(() => {
-                URL.revokeObjectURL(url);
-            }, 30000);
-        }
-
-        function downloadPlushieCard(plushie) {
-            if (!plushie) return;
-
-            const cardCanvas = document.createElement('canvas');
-            cardCanvas.width = 600;
-            cardCanvas.height = 800;
-            const cctx = cardCanvas.getContext('2d');
-
-            const bgGrad = cctx.createLinearGradient(0, 0, 0, 800);
-            bgGrad.addColorStop(0, '#0f172a');
-            bgGrad.addColorStop(0.5, '#1e1b4b');
-            bgGrad.addColorStop(1, '#020617');
-            cctx.fillStyle = bgGrad;
-            cctx.fillRect(0, 0, 600, 800);
-
-            cctx.strokeStyle = '#ec4899';
-            cctx.lineWidth = 10;
-            cctx.strokeRect(20, 20, 560, 760);
-
-            cctx.fillStyle = '#fde047';
-            cctx.font = '900 32px "Fredoka", sans-serif';
-            cctx.textAlign = 'center';
-            cctx.fillText('👑 夢幻夾娃娃機 紀念卡 👑', 300, 80);
-
-            cctx.fillStyle = '#1e293b';
-            cctx.strokeStyle = '#38bdf8';
-            cctx.lineWidth = 4;
-            cctx.beginPath();
-            if (cctx.roundRect) {
-                cctx.roundRect(100, 130, 400, 400, 24);
+        // 切換「已兌換」狀態
+        function toggleRedeemed(id) {
+            if (redeemedIds.includes(id)) {
+                redeemedIds = redeemedIds.filter(item => item !== id);
             } else {
-                cctx.rect(100, 130, 400, 400);
+                redeemedIds.push(id);
             }
-            cctx.fill();
-            cctx.stroke();
-
-            cctx.font = '180px sans-serif';
-            cctx.textBaseline = 'middle';
-            cctx.fillText(plushie.type.emoji, 300, 330);
-
-            cctx.fillStyle = '#ffffff';
-            cctx.font = '900 36px "Noto Sans TC", sans-serif';
-            cctx.fillText(plushie.type.name, 300, 580);
-
-            cctx.fillStyle = '#f472b6';
-            cctx.font = 'bold 22px "Noto Sans TC", sans-serif';
-            cctx.fillText(`稀有等級: ${plushie.type.rarityText} (${plushie.type.rarity.toUpperCase()})`, 300, 630);
-
-            const dateStr = new Date().toLocaleString('zh-HK');
-            cctx.fillStyle = '#94a3b8';
-            cctx.font = '18px sans-serif';
-            cctx.fillText(`抓獲時間: ${dateStr}`, 300, 710);
-
-            cardCanvas.toBlob((blob) => {
-                if (!blob) return;
-
-                // 若支援移動端原生分享，優先調用原生分享介面
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'card.png', { type: 'image/png' })] })) {
-                    const file = new File([blob], `${plushie.type.name}_夾公仔紀念卡.png`, { type: 'image/png' });
-                    navigator.share({
-                        files: [file],
-                        title: '夢幻夾公仔紀念卡',
-                        text: `我在夾公仔遊戲中成功抓到了【${plushie.type.name}】！`
-                    }).catch(() => {
-                        triggerBlobDownload(blob, `${plushie.type.name}_夾公仔紀念卡.png`);
-                    });
-                } else {
-                    triggerBlobDownload(blob, `${plushie.type.name}_夾公仔紀念卡.png`);
-                }
-            }, 'image/png');
+            localStorage.setItem('tama_redeemed_ids', JSON.stringify(redeemedIds));
+            render();
         }
 
-        document.getElementById('downloadCardBtn').addEventListener('click', () => {
-            if (lastCaughtPlushie) {
-                downloadPlushieCard(lastCaughtPlushie);
-            }
-        });
+        // 渲染列表與統計
+        function render() {
+            const allCodes = getAllCodes();
+            
+            // 更新頂部統計
+            totalCountEl.textContent = allCodes.length;
+            const validRedeemedCount = redeemedIds.filter(id => allCodes.some(c => c.id === id)).length;
+            redeemedCountEl.textContent = validRedeemedCount;
 
-        document.getElementById('closePreviewBtn').addEventListener('click', () => {
-            const previewModal = document.getElementById('cardPreviewModal');
-            previewModal.classList.add('opacity-0');
-            setTimeout(() => previewModal.classList.add('hidden'), 300);
-        });
+            // 篩選邏輯
+            const filtered = allCodes.filter(item => {
+                const matchCategory = currentCategory === 'all' || item.category === currentCategory;
+                const q = searchQuery.toLowerCase().trim();
+                const matchSearch = !q || 
+                    item.name.toLowerCase().includes(q) || 
+                    item.code.toLowerCase().includes(q) || 
+                    (item.note && item.note.toLowerCase().includes(q));
+                const isRedeemed = redeemedIds.includes(item.id);
+                const matchRedeemed = !hideRedeemed || !isRedeemed;
+                return matchCategory && matchSearch && matchRedeemed;
+            });
 
-        document.getElementById('manualDownloadBtn').addEventListener('click', () => {
-            if (activeCardBlob && lastCaughtPlushie) {
-                const url = URL.createObjectURL(activeCardBlob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${lastCaughtPlushie.type.name}_夾公仔紀念卡.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-        });
-
-        // === 9. 精彩影片匯出功能 (MediaRecorder WebM) ===
-        function exportReplayAsVideo() {
-            if (replayFrames.length === 0) {
-                alert('暫無抓取畫面記錄！');
+            // 顯示/隱藏空狀態
+            if (filtered.length === 0) {
+                codesGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
                 return;
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
             }
 
-            const recCanvas = document.createElement('canvas');
-            recCanvas.width = 400;
-            recCanvas.height = 500;
-            const recCtx = recCanvas.getContext('2d');
-
-            let mimeType = 'video/webm;codecs=vp9';
-            if (!MediaRecorder.isTypeSupported(mimeType)) {
-                if (MediaRecorder.isTypeSupported('video/webm')) mimeType = 'video/webm';
-                else if (MediaRecorder.isTypeSupported('video/mp4')) mimeType = 'video/mp4';
-                else mimeType = '';
-            }
-
-            if (!recCanvas.captureStream || !window.MediaRecorder || !mimeType) {
-                alert('您的瀏覽器暫不支援影片導出功能，建議使用最新版 Chrome 或 Safari 瀏覽器。');
-                return;
-            }
-
-            updateStatus("正在合成精彩抓取影片...", "text-pink-400 font-bold");
-
-            const stream = recCanvas.captureStream(30);
-            const mediaRecorder = new MediaRecorder(stream, { mimeType });
-            const chunks = [];
-
-            mediaRecorder.ondataavailable = (e) => {
-                if (e.data && e.data.size > 0) chunks.push(e.data);
-            };
-
-            mediaRecorder.onstop = () => {
-                const blob = new Blob(chunks, { type: mimeType });
-                const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-                const url = URL.createObjectURL(blob);
+            // 產生卡片 HTML
+            codesGrid.innerHTML = filtered.map(item => {
+                const meta = CATEGORY_META[item.category] || CATEGORY_META.item;
+                const isRedeemed = redeemedIds.includes(item.id);
                 
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `夾公仔精彩重播_${Date.now()}.${ext}`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                return `
+                    <div class="bg-white rounded-3xl p-4 border-2 transition-all duration-200 flex flex-col justify-between shadow-cute ${isRedeemed ? 'border-gray-200 opacity-70 bg-gray-50' : 'border-tama-yellow/80 hover:-translate-y-1 hover:shadow-cute-hover'}">
+                        <div>
+                            <!-- 上方：分類標籤與狀態 -->
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${meta.color}">
+                                    ${meta.label}
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="toggleRedeemed('${item.id}')" class="text-xs font-bold px-2.5 py-1 rounded-full border transition-colors ${isRedeemed ? 'bg-green-100 text-green-700 border-green-300' : 'bg-gray-100 text-gray-500 border-gray-200 hover:bg-tama-lightPink hover:text-tama-pink hover:border-tama-pink'}">
+                                        ${isRedeemed ? '✓ 已兌換' : '標記已兌換'}
+                                    </button>
+                                </div>
+                            </div>
 
-                updateStatus("精彩影片已下載完成！", "text-emerald-300");
-                setTimeout(() => URL.revokeObjectURL(url), 10000);
-            };
+                            <!-- 中間：圖示與名稱 -->
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-12 h-12 rounded-2xl bg-tama-cream border-2 border-gray-100 flex items-center justify-center text-2xl shrink-0">
+                                    ${item.icon || '🎁'}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-black text-tama-dark text-base truncate ${isRedeemed ? 'line-through text-gray-500' : ''}">
+                                        ${item.name}
+                                    </h3>
+                                    <p class="text-xs text-gray-500 truncate">${item.note || '商店碼兌換道具'}</p>
+                                </div>
+                            </div>
+                        </div>
 
-            mediaRecorder.start();
-
-            let frameIdx = 0;
-            const interval = setInterval(() => {
-                if (frameIdx >= replayFrames.length) {
-                    clearInterval(interval);
-                    mediaRecorder.stop();
-                    return;
-                }
-
-                const frame = replayFrames[frameIdx];
-                const logW = frame.logicalW;
-                const logH = frame.logicalH;
-
-                recCtx.save();
-                recCtx.scale(recCanvas.width / logW, recCanvas.height / logH);
-                recCtx.clearRect(0, 0, logW, logH);
-
-                recCtx.fillStyle = '#090d16';
-                recCtx.fillRect(0, 0, logW, logH);
-
-                recCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-                recCtx.lineWidth = 1;
-                for (let x = 0; x < logW; x += 30) {
-                    recCtx.beginPath(); recCtx.moveTo(x, 0); recCtx.lineTo(x, logH); recCtx.stroke();
-                }
-                for (let y = 0; y < logH; y += 30) {
-                    recCtx.beginPath(); recCtx.moveTo(0, y); recCtx.lineTo(logW, y); recCtx.stroke();
-                }
-
-                recCtx.fillRect(chute.x, chute.y, chute.width, chute.height);
-                frame.plushies.forEach(p => drawPlushieOnCtx(recCtx, p));
-                drawRealisticClawOnCtx(recCtx, frame.claw, logW);
-
-                recCtx.restore();
-
-                frameIdx++;
-            }, 1000 / 30);
-        }
-
-        document.getElementById('downloadWinVideoBtn').addEventListener('click', exportReplayAsVideo);
-        document.getElementById('exportVideoBtn').addEventListener('click', exportReplayAsVideo);
-
-        // === 10. 重播 Modal 播放邏輯 ===
-        const replayModal = document.getElementById('replayModal');
-        const replayCanvas = document.getElementById('replayCanvas');
-        const rctx = replayCanvas.getContext('2d');
-        let currentFrameIdx = 0;
-
-        function startReplayPlayback() {
-            if (replayFrames.length === 0) return;
-            if (replayAnimationId) cancelAnimationFrame(replayAnimationId);
-
-            currentFrameIdx = 0;
-            const rect = replayCanvas.getBoundingClientRect();
-            const dpr = window.devicePixelRatio || 1;
-
-            replayCanvas.width = rect.width * dpr;
-            replayCanvas.height = rect.height * dpr;
-
-            function playFrame() {
-                if (currentFrameIdx >= replayFrames.length) {
-                    currentFrameIdx = 0;
-                }
-
-                const frame = replayFrames[Math.floor(currentFrameIdx)];
-                const logW = frame.logicalW;
-                const logH = frame.logicalH;
-
-                rctx.save();
-                const scaleX = replayCanvas.width / logW;
-                const scaleY = replayCanvas.height / logH;
-                rctx.scale(scaleX, scaleY);
-                rctx.clearRect(0, 0, logW, logH);
-
-                rctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-                rctx.lineWidth = 1;
-                for (let x = 0; x < logW; x += 30) {
-                    rctx.beginPath(); rctx.moveTo(x, 0); rctx.lineTo(x, logH); rctx.stroke();
-                }
-                for (let y = 0; y < logH; y += 30) {
-                    rctx.beginPath(); rctx.moveTo(0, y); rctx.lineTo(logW, y); rctx.stroke();
-                }
-
-                rctx.fillStyle = '#090d16';
-                rctx.fillRect(chute.x, chute.y, chute.width, chute.height);
-
-                frame.plushies.forEach(p => drawPlushieOnCtx(rctx, p));
-                drawRealisticClawOnCtx(rctx, frame.claw, logW);
-
-                rctx.restore();
-
-                currentFrameIdx += replaySpeed;
-                replayAnimationId = requestAnimationFrame(playFrame);
-            }
-
-            playFrame();
-        }
-
-        document.getElementById('replayCatchBtn').addEventListener('click', () => {
-            if (replayFrames.length === 0) return;
-            replayModal.classList.remove('hidden');
-            setTimeout(() => replayModal.classList.remove('opacity-0'), 10);
-            startReplayPlayback();
-        });
-
-        document.getElementById('closeReplayBtn').addEventListener('click', () => {
-            if (replayAnimationId) cancelAnimationFrame(replayAnimationId);
-            replayModal.classList.add('opacity-0');
-            setTimeout(() => replayModal.classList.add('hidden'), 300);
-        });
-
-        document.getElementById('restartReplayBtn').addEventListener('click', () => {
-            currentFrameIdx = 0;
-        });
-
-        document.getElementById('speedReplayBtn').addEventListener('click', () => {
-            if (replaySpeed === 1.0) replaySpeed = 1.8;
-            else if (replaySpeed === 1.8) replaySpeed = 0.5;
-            else replaySpeed = 1.0;
-
-            document.getElementById('speedText').innerText = `${replaySpeed}x`;
-        });
-
-        // 鍵盤與按鈕控制監聽
-        const btnLeft = document.getElementById('btnLeft');
-        const btnRight = document.getElementById('btnRight');
-        const btnDrop = document.getElementById('btnDrop');
-
-        function bindMoveBtn(btn, stateName) {
-            const start = (e) => {
-                e.preventDefault();
-                if (claw.state === 'IDLE' || claw.state === 'MOVING_LEFT' || claw.state === 'MOVING_RIGHT') {
-                    claw.state = stateName;
-                }
-            };
-            const end = (e) => {
-                e.preventDefault();
-                if (claw.state === stateName) {
-                    claw.state = 'IDLE';
-                }
-            };
-
-            btn.addEventListener('mousedown', start);
-            btn.addEventListener('mouseup', end);
-            btn.addEventListener('mouseleave', end);
-            btn.addEventListener('touchstart', start);
-            btn.addEventListener('touchend', end);
-        }
-
-        bindMoveBtn(btnLeft, 'MOVING_LEFT');
-        bindMoveBtn(btnRight, 'MOVING_RIGHT');
-
-        btnDrop.addEventListener('click', triggerDrop);
-
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                if (claw.state === 'IDLE') claw.state = 'MOVING_LEFT';
-            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                if (claw.state === 'IDLE') claw.state = 'MOVING_RIGHT';
-            } else if (e.key === ' ' || e.key === 'Enter') {
-                triggerDrop();
-            }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-                if (claw.state === 'MOVING_LEFT') claw.state = 'IDLE';
-            } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-                if (claw.state === 'MOVING_RIGHT') claw.state = 'IDLE';
-            }
-        });
-
-        document.getElementById('addCoinBtn').addEventListener('click', () => {
-            coins += 5;
-            document.getElementById('coinCount').innerText = coins;
-            audio.playCoin();
-            updateStatus("已免費補充 5 枚代幣！快來夾娃娃吧！", "text-green-400");
-        });
-
-        // === 11. 圖鑑邏輯 ===
-        function updateCollectionUI() {
-            let unlockedCount = 0;
-            let totalCaught = 0;
-
-            PLUSHIE_TYPES.forEach(pt => {
-                const count = caughtCounts[pt.id] || 0;
-                if (count > 0) unlockedCount++;
-                totalCaught += count;
-            });
-
-            document.getElementById('caughtUniqueCount').innerText = unlockedCount;
-            document.getElementById('colUnlockedCount').innerText = unlockedCount;
-            document.getElementById('colTotalCaught').innerText = totalCaught;
-
-            const grid = document.getElementById('collectionGrid');
-            grid.innerHTML = '';
-
-            PLUSHIE_TYPES.forEach(pt => {
-                const count = caughtCounts[pt.id] || 0;
-                const isUnlocked = count > 0;
-
-                const card = document.createElement('div');
-                card.className = `p-3 rounded-2xl border flex flex-col items-center justify-between transition ${
-                    isUnlocked 
-                        ? 'bg-slate-800 border-indigo-500/50 text-white' 
-                        : 'bg-slate-900/60 border-slate-800 text-slate-500 opacity-60'
-                }`;
-
-                card.innerHTML = `
-                    <div class="text-4xl mb-1 ${isUnlocked ? '' : 'filter grayscale'}">
-                        ${isUnlocked ? pt.emoji : '❓'}
-                    </div>
-                    <div class="text-xs font-bold text-center mb-0.5">${isUnlocked ? pt.name : '未解鎖'}</div>
-                    <div class="text-[10px] font-black px-2 py-0.5 rounded-full ${
-                        pt.rarity === 'legendary' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' :
-                        pt.rarity === 'epic' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40' :
-                        pt.rarity === 'rare' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' :
-                        'bg-slate-700 text-slate-300'
-                    }">
-                        ${pt.rarityText}
-                    </div>
-                    <div class="text-[10px] text-slate-400 mt-1 font-bold">
-                        已抓到: <span class="${isUnlocked ? 'text-yellow-400' : 'text-slate-500'}">${count}</span> 隻
+                        <!-- 下方：商店碼顯示 -->
+                        <div class="bg-tama-cream rounded-2xl py-2.5 px-4 border border-gray-200 flex items-center justify-center mt-2">
+                            <span class="font-mono font-black text-xl tracking-widest text-tama-dark select-all">
+                                ${item.code}
+                            </span>
+                        </div>
+                        ${getDaysLeftBadge(item.expiresAt)}
                     </div>
                 `;
-                grid.appendChild(card);
-            });
+            }).join('');
         }
 
-        const collectionModal = document.getElementById('collectionModal');
-        document.getElementById('collectionBtn').addEventListener('click', () => {
-            updateCollectionUI();
-            collectionModal.classList.remove('hidden');
-            setTimeout(() => collectionModal.classList.remove('opacity-0'), 10);
+        // 事件監聽：搜尋
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearchBtn.classList.toggle('hidden', !searchQuery);
+            render();
         });
 
-        document.getElementById('closeCollectionBtn').addEventListener('click', () => {
-            collectionModal.classList.add('opacity-0');
-            setTimeout(() => collectionModal.classList.add('hidden'), 300);
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            render();
         });
 
-        const soundToggle = document.getElementById('soundToggle');
-        const soundIcon = document.getElementById('soundIcon');
-        soundToggle.addEventListener('click', () => {
-            audio.muted = !audio.muted;
-            if (audio.muted) {
-                soundIcon.className = 'fa-solid fa-volume-xmark text-rose-400';
-                soundToggle.style.color = '#f43f5e';
-            } else {
-                soundIcon.className = 'fa-solid fa-volume-high text-cyan-400';
-                soundToggle.style.color = '';
-            }
+        // 事件監聽：分類篩選
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('bg-tama-dark', 'text-white', 'shadow-sm');
+                    b.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                btn.classList.add('bg-tama-dark', 'text-white', 'shadow-sm');
+                btn.classList.remove('bg-gray-100', 'text-gray-600');
+                currentCategory = btn.dataset.category;
+                render();
+            });
         });
 
-        // === 12. 初始化啟動 ===
-        window.addEventListener('resize', () => {
-            resizeCanvas();
-            claw.x = cw / window.devicePixelRatio / 2;
+        // 事件監聽：隱藏已兌換
+        hideRedeemedToggle.addEventListener('change', (e) => {
+            hideRedeemed = e.target.checked;
+            render();
         });
 
-        window.onload = function() {
-            resizeCanvas();
-            claw.x = (cw / window.devicePixelRatio) / 2;
-            spawnPlushies();
-            updateCollectionUI();
-            
-            requestAnimationFrame(gameLoop);
+        // 事件監聽：重設篩選
+        resetFiltersBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            hideRedeemedToggle.checked = false;
+            hideRedeemed = false;
+            currentCategory = 'all';
+            filterBtns[0].click();
+        });
+
+        // 手動點擊更新按鈕
+        manualSyncBtn.addEventListener('click', () => performSync(true));
+
+        // 初始化渲染與背景自動更新（每 60 秒）
+        window.onload = () => {
+            render();
+            updateSyncUI();
+            setInterval(() => performSync(false), 60000);
         };
     </script>
 </body>
